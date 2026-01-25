@@ -15,6 +15,11 @@ app.use(cors());
 app.use(express.json());
 
 /* =========================
+   SERVIR FRONTEND
+========================= */
+app.use(express.static(path.join(__dirname, "public")));
+
+/* =========================
    BASE DE DATOS SQLITE
 ========================= */
 const dbPath = path.join(__dirname, "reservas.db");
@@ -51,13 +56,8 @@ const transporter = nodemailer.createTransport({
 });
 
 /* =========================
-   RUTAS
+   API - RESERVAS
 ========================= */
-
-// Ruta de prueba
-app.get("/", (req, res) => {
-  res.send("Servidor de reservas funcionando ✅");
-});
 
 // Crear reserva
 app.post("/reservar", (req, res) => {
@@ -78,8 +78,8 @@ app.post("/reservar", (req, res) => {
       return res.status(500).json({ error: "Error al guardar la reserva" });
     }
 
-    /* ---------- EMAIL CLIENTE ---------- */
-    const mailCliente = {
+    // Email al cliente
+    transporter.sendMail({
       from: process.env.EMAIL_USER,
       to: email,
       subject: "Confirmación de tu sesión de coaching",
@@ -93,10 +93,10 @@ Tu sesión de coaching ha sido reservada correctamente.
 
 Gracias por confiar en mí.
 `,
-    };
+    });
 
-    /* ---------- EMAIL ADMIN ---------- */
-    const mailAdmin = {
+    // Email al admin
+    transporter.sendMail({
       from: process.env.EMAIL_USER,
       to: process.env.ADMIN_EMAIL,
       subject: "Nueva reserva de coaching",
@@ -109,10 +109,7 @@ Fecha: ${fecha}
 Hora: ${hora}
 Mensaje: ${mensaje || "Sin mensaje"}
 `,
-    };
-
-    transporter.sendMail(mailCliente);
-    transporter.sendMail(mailAdmin);
+    });
 
     res.status(200).json({
       message: "Reserva guardada correctamente",
@@ -121,7 +118,7 @@ Mensaje: ${mensaje || "Sin mensaje"}
   });
 });
 
-// Obtener todas las reservas (solo para admin)
+// Obtener reservas (uso interno)
 app.get("/reservas", (req, res) => {
   db.all(
     "SELECT * FROM reservas ORDER BY created_at DESC",
