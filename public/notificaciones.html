@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Notificaciones | ProteoCoach</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<header class="admin-header">
+  <h1>Historial de notificaciones</h1>
+
+  <div class="admin-actions">
+    <button onclick="window.location.href='reservas.html'">
+      ← Volver a reservas
+    </button>
+  </div>
+</header>
+
+<section class="notif-actions">
+  <label>
+    <input type="checkbox" id="verArchivadas">
+    Ver notificaciones archivadas
+  </label>
+
+  <button onclick="archivarSeleccionadas()">
+    Archivar seleccionadas
+  </button>
+</section>
+
+<section class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th><input type="checkbox" id="selectAllNotif"></th>
+        <th>Fecha envío</th>
+        <th>Tipo</th>
+        <th>Email</th>
+        <th>Reserva</th>
+      </tr>
+    </thead>
+    <tbody id="tablaNotificaciones"></tbody>
+  </table>
+</section>
+
+<script src="notificaciones.js"></script>
+</body>
+</html>

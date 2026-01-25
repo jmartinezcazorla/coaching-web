@@ -1,0 +1,282 @@
+/* ================= BASE ================= */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: #f4f6f8;
+  color: #2c3e50;
+}
+
+/* ================= LOGIN ================= */
+#login {
+  max-width: 360px;
+  margin: 120px auto;
+  padding: 30px;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+  text-align: center;
+}
+
+#login h2 {
+  margin-bottom: 20px;
+}
+
+#login input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 0.95rem;
+}
+
+#login button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background: #4a9d8f;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+#login button:hover {
+  background: #3f887c;
+}
+
+/* ================= HEADER ================= */
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  background: #2c3e50;
+  color: #ffffff;
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+/* ================= ACTIONS ================= */
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-actions button {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: none;
+  background: #ecf0f1;
+  color: #2c3e50;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.admin-actions button:hover {
+  background: #d0d7de;
+}
+
+/* ================= FILTERS ================= */
+.filters {
+  display: flex;
+  gap: 10px;
+  padding: 15px 20px;
+  background: #ffffff;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.filters input {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 0.9rem;
+}
+
+/* ================= PANEL ================= */
+.panel {
+  padding: 20px;
+}
+
+/* ================= TABLE ================= */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+}
+
+thead {
+  background: #f0f3f5;
+}
+
+th, td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid #eaeaea;
+  font-size: 0.9rem;
+}
+
+th:first-child,
+td:first-child {
+  width: 40px;
+  text-align: center;
+}
+
+tbody tr:hover {
+  background: #f9fbfc;
+}
+
+/* ================= CHECKBOX ================= */
+input[type="checkbox"] {
+  transform: scale(1.1);
+  cursor: pointer;
+}
+
+/* ================= ESTADOS ================= */
+.estado {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.estado.pendiente {
+  color: #f39c12;
+}
+
+.estado.confirmada {
+  color: #2980b9;
+}
+
+.estado.anulada {
+  color: #c0392b;
+}
+
+.estado.realizada {
+  color: #27ae60;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 768px) {
+  .admin-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+
+  table {
+    font-size: 0.85rem;
+  }
+}
+
+/* ================= HISTORIAL NOTIFICACIONES ================= */
+.historial {
+  margin-top: 60px;
+}
+
+.historial h2 {
+  margin-bottom: 15px;
+}
+
+.historial table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.historial th,
+.historial td {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+  font-size: 0.9rem;
+}
+
+.notif.solicitud {
+  color: #0277bd;
+  font-weight: 600;
+}
+
+.notif.confirmada {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.notif.anulada {
+  color: #c62828;
+  font-weight: 600;
+}
+
+/* ================= BOTÓN NOTIFICACIONES ================= */
+.notif-btn {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  padding: 14px 20px;
+  border-radius: 30px;
+  background: #4a9d8f;
+  color: white;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* ================= PANEL NOTIFICACIONES ================= */
+.historial {
+  margin-top: 40px;
+  background: #f7faf9;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.historial.hidden {
+  display: none;
+}
+
+.notif-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.notif.confirmada { color: #2e7d32; font-weight: 600; }
+.notif.anulada { color: #c62828; font-weight: 600; }
+.notif.solicitud { color: #0277bd; font-weight: 600; }
+
+/* ================= BOTÓN NOTIFICACIONES ================= */
+.notif-btn {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  padding: 14px 22px;
+  border-radius: 30px;
+  background: #4a9d8f;
+  color: white;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* ================= NOTIFICACIONES ================= */
+.notif.confirmada { color: #2e7d32; font-weight: 600; }
+.notif.anulada { color: #c62828; font-weight: 600; }
+.notif.solicitud { color: #0277bd; font-weight: 600; }
+
+.notif-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px;
+}

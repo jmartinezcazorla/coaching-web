@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel de reservas | ProteoCoach</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login" class="login-box">
+  <h2>Acceso administrador</h2>
+  <input id="user" placeholder="Usuario">
+  <input id="pass" type="password" placeholder="Contraseña">
+  <button onclick="login()">Entrar</button>
+</section>
+
+<!-- PANEL -->
+<section id="panel" hidden>
+
+  <header class="admin-header">
+    <h1>Reservas</h1>
+
+    <div class="admin-actions">
+      <button onclick="exportCSV()">Exportar CSV</button>
+      <button onclick="cambiarEstado('confirmada')">Confirmar</button>
+      <button onclick="cambiarEstado('anulada')">Anular</button>
+      <button onclick="borrarSeleccionadas()">Eliminar</button>
+    </div>
+  </header>
+
+  <!-- FILTROS -->
+  <section class="filters">
+    <input id="filtroTexto" placeholder="Buscar nombre o email">
+    <input id="filtroFecha" type="date">
+  </section>
+
+  <!-- TABLA RESERVAS -->
+  <section class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th><input type="checkbox" id="selectAll"></th>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Fecha</th>
+          <th>Hora</th>
+          <th>Estado</th>
+          <th>Mensaje</th>
+        </tr>
+      </thead>
+      <tbody id="tablaReservas"></tbody>
+    </table>
+  </section>
+
+  <!-- BOTÓN NUEVA VENTANA -->
+  <button class="notif-btn" onclick="window.open('notificaciones.html', '_blank')">
+    Ver notificaciones
+  </button>
+
+</section>
+
+<script src="reservas.js"></script>
+</body>
+</html>

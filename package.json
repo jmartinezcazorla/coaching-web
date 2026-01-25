@@ -1,0 +1,18 @@
+{
+  "name": "proteocoach",
+  "version": "1.0.0",
+  "description": "Web profesional de coaching con reservas y panel admin",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.0",
+    "dotenv": "^16.6.1",
+    "express": "^4.19.2",
+    "express-session": "^1.19.0",
+    "nodemailer": "^7.0.12",
+    "pg": "^8.17.2",
+    "sqlite3": "^5.1.7"
+  }
+}
