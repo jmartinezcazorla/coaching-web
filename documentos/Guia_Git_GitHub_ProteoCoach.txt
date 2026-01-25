@@ -1,0 +1,75 @@
+GUÍA PASO A PASO – VINCULAR PROYECTO LOCAL CON GITHUB (ProteoCoach)
+=======================================================
+
+PASO 0 – INSTALAR Y COMPROBAR GIT
+--------------------------------
+1. Descarga Git desde: https://git-scm.com
+2. Instálalo aceptando todas las opciones por defecto.
+3. Abre PowerShell y ejecuta:
+   git --version
+4. Debe mostrarse la versión de Git.
+
+PASO 1 – INICIALIZAR GIT EN EL PROYECTO
+--------------------------------------
+1. Abre PowerShell en la carpeta raíz del proyecto.
+2. Ejecuta:
+   git init
+3. Comprueba el estado:
+   git status
+
+PASO 2 – CREAR .gitignore
+-------------------------
+1. En la raíz del proyecto crea un archivo llamado:
+   .gitignore
+2. Añade este contenido:
+
+   node_modules/
+   .env
+   *.db
+   *.sqlite
+   npm-debug.log*
+   yarn-error.log*
+   dist/
+   build/
+
+3. Guarda el archivo y ejecuta:
+   git status
+4. Verifica que .env y node_modules NO aparecen.
+
+PASO 3 – CONECTAR CON GITHUB
+----------------------------
+1. En GitHub, abre tu repositorio.
+2. Pulsa en “Code” y copia la URL HTTPS.
+3. En PowerShell ejecuta:
+   git remote add origin https://github.com/usuario/repositorio.git
+4. Comprueba:
+   git remote -v
+
+PASO 4 – PRIMER COMMIT Y SUBIDA
+-------------------------------
+1. Añade los archivos:
+   git add .
+2. Configura tu identidad (solo la primera vez):
+   git config --global user.name "Tu Nombre"
+   git config --global user.email "tu@email.com"
+3. Crea el commit:
+   git commit -m "Versión estable inicial"
+4. Sube a GitHub:
+   git push -u origin master
+
+PASO 5 – FLUJO NORMAL DE TRABAJO
+--------------------------------
+Cada vez que hagas cambios:
+
+1. Ver cambios:
+   git status
+2. Añadir cambios:
+   git add .
+3. Crear commit:
+   git commit -m "Descripción del cambio"
+4. Subir:
+   git push
+
+FIN DE LA GUÍA
+==============
+Con estos pasos puedes trabajar cómodamente en local y subir cambios a GitHub de forma segura.

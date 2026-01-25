@@ -8,6 +8,11 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+/**
+ * PROTEOCOACH – SERVER CONSOLIDADO
+ * Incluye reservas, agenda, emails, notificaciones, contacto y admin.
+ */
+
 /* ================= MIDDLEWARE ================= */
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -136,6 +141,38 @@ async function enviarCorreoHTML({ to, subject, html, text, reservaId, tipo }) {
   }
 }
 
+/* ================= API CONTACTO (NUEVO) ================= */
+app.post("/api/contacto", async (req, res) => {
+  const { nombre, email, mensaje } = req.body;
+
+  if (!nombre || !email || !mensaje) {
+    return res.json({ ok: false, message: "Datos incompletos." });
+  }
+
+  try {
+    await transporter.sendMail({
+      from: `ProteoCoach <${process.env.EMAIL_USER}>`,
+      to: process.env.EMAIL_USER2,
+      subject: "Nuevo mensaje de contacto – ProteoCoach",
+      html: plantillaHTML({
+        titulo: "Nuevo mensaje de contacto",
+        cuerpo: `
+          <strong>Nombre:</strong> ${nombre}<br>
+          <strong>Email:</strong> ${email}<br><br>
+          ${mensaje.replace(/\n/g,"<br>")}
+        `
+      }),
+      text: `Nombre: ${nombre}\nEmail: ${email}\n\n${mensaje}`
+    });
+
+    res.json({ ok: true });
+
+  } catch (err) {
+    console.error("Error contacto:", err);
+    res.json({ ok: false, message: "No se pudo enviar el mensaje." });
+  }
+});
+
 /* ================= API HORAS (AGENDA) ================= */
 app.get("/api/horas-ocupadas", async (req, res) => {
   const { fecha } = req.query;
@@ -256,6 +293,7 @@ app.post("/api/notificaciones/archivar", auth, async (req, res) => {
 /* ================= FRONT ================= */
 app.use(express.static(path.join(__dirname, "public")));
 
+/* ================= START ================= */
 app.listen(PORT, () => {
   console.log("ProteoCoach activo en puerto " + PORT);
 });

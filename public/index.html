@@ -142,21 +142,25 @@
     <button class="modal-close" onclick="closeModal('contactoModal')">×</button>
     <h2>Contacto</h2>
 
-    <form class="form">
-      <input placeholder="Nombre">
-      <input type="email" placeholder="Email">
-      <textarea placeholder="Mensaje"></textarea>
+    <form id="formContacto" class="form">
+      <input name="nombre" placeholder="Nombre" required>
+      <input name="email" type="email" placeholder="Email" required>
+      <textarea name="mensaje" placeholder="Mensaje" required></textarea>
 
-      <button type="button" class="btn-primary" onclick="closeModal('contactoModal')">
-        Enviar
+      <div id="contactoMsg" class="form-msg"></div>
+
+      <button type="submit" class="btn-primary">
+        Enviar mensaje
       </button>
     </form>
   </div>
 </div>
 
+<!-- SCRIPTS -->
 <script src="modals.js"></script>
 <script src="reservas-fecha.js"></script>
 <script src="reserva-submit.js"></script>
+<script src="contacto-submit.js"></script>
 
 </body>
 </html>
