@@ -66,7 +66,7 @@ Cada vez que hagas cambios:
 2. Añadir cambios:
    git add .
 3. Crear commit:
-   git commit -m "Descripción del cambio"
+   git commit -m "Arreglar envio de comentarios"
 4. Subir:
    git push
 
