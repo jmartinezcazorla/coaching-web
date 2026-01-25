@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coaching Personal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="landing">
+  <div class="hero">
+    <div class="overlay">
+      <div class="content">
+        <h1>🌟 Bienvenido a tu espacio de Coaching Personal</h1>
+        <p>
+          El coaching es un proceso de acompañamiento que te ayuda a alcanzar tus metas, 
+          superar bloqueos y potenciar tu desarrollo personal y profesional.
+        </p>
+        <ul>
+          <li>✔️ Establecimiento de objetivos claros</li>
+          <li>✔️ Gestión del tiempo y productividad</li>
+          <li>✔️ Autoconfianza y motivación</li>
+          <li>✔️ Equilibrio entre vida personal y profesional</li>
+        </ul>
+        <p>
+          ¡Reserva ahora tu primera cita y comienza el cambio que deseas! 🚀
+        </p>
+        <button class="btn-reservar" id="abrirModal">📅 Reservar una consulta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de reservas -->
+  <div id="modalReserva" class="modal">
+    <div class="modal-content">
+      <span class="cerrar">&times;</span>
+      <h2>📅 Reserva tu cita</h2>
+      <form id="formReserva">
+        <input type="text" id="nombre" placeholder="Tu nombre" required>
+        <input type="email" id="email" placeholder="Tu correo" required>
+        <input type="date" id="fecha" required>
+        <input type="time" id="hora" required>
+        <select id="servicio" required>
+          <option value="">Selecciona un tipo de consulta</option>
+          <option value="Consulta Telefónica">Consulta Telefónica</option>
+          <option value="Videollamada">Videollamada</option>
+          <option value="Consulta Presencial">Consulta Presencial</option>
+        </select>
+        <button type="submit">Reservar</button>
+      </form>
+
+      <h3>📋 Citas reservadas</h3>
+      <ul id="listaReservas"></ul>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

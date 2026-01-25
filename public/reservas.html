@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reserva de Citas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>📅 Reserva tu cita</h1>
+    <form id="formReserva">
+      <input type="text" id="nombre" placeholder="Tu nombre" required>
+	  <input type="email" id="email" placeholder="Tu correo" required>
+      <input type="date" id="fecha" required>
+      <input type="time" id="hora" required>
+      <select id="servicio" required>
+        <option value="">Selecciona un servicio</option>
+        <option value="Consulta">Consulta</option>
+        <option value="Corte de Pelo">Corte de Pelo</option>
+        <option value="Asesoría">Asesoría</option>
+      </select>
+      <button type="submit">Reservar</button>
+    </form>
+
+    <h2>📋 Citas reservadas</h2>
+    <ul id="listaReservas"></ul>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
