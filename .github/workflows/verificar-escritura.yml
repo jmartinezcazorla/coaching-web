@@ -1,0 +1,69 @@
+name: Verificar escritura de ProteoCoach
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  verificar:
+    if: github.repository == 'jmartinezcazorla/coaching-web' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Validar permisos sin conservar datos de prueba
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import http.client, json, os, subprocess, sys
+          from urllib.parse import urlsplit, unquote
+
+          def api(path, body=None):
+              conn = http.client.HTTPSConnection('api.render.com', timeout=15)
+              conn.request('PATCH' if body else 'GET', '/v1/' + path,
+                           json.dumps(body) if body else None,
+                           {'Authorization': 'Bearer ' + os.environ['RENDER_API_KEY'],
+                            'Content-Type': 'application/json'})
+              res = conn.getresponse()
+              if res.status not in (200, 204):
+                  sys.exit(f'Error de Render HTTP {res.status}')
+              return json.loads(res.read() or b'{}')
+
+          def check(ok):
+              if not ok:
+                  sys.exit('Comprobación fallida en ' + stage)
+
+          try:
+              stage = 'proyecto'
+              project = 'projects/prj-d5qvnhk9c44c73duseu0'
+              db = 'dpg-d5r52075r7bs7390459g-a'
+              env = 'evm-d5qvnhk9c44c73duseug'
+              p = api(project)
+              check(p['name'] == 'ProteoCoach' and env in p['environmentIds'])
+              api(project, {'name': 'ProteoCoach'})
+              check(api(project)['name'] == 'ProteoCoach')
+              print('PATCH de proyecto aceptado. Nombre conservado.', flush=True)
+              stage = 'conexión'
+              check(api('postgres/' + db)['environmentId'] == env)
+              url = urlsplit(api('postgres/' + db + '/connection-info')['externalConnectionString'])
+              check(url.hostname == db + '.frankfurt-postgres.render.com')
+              pg = dict(PATH='/usr/bin:/bin', PGHOST=url.hostname, PGPORT=str(url.port or 5432),
+                        PGUSER=unquote(url.username), PGPASSWORD=unquote(url.password),
+                        PGDATABASE=unquote(url.path[1:]), PGCONNECT_TIMEOUT='10',
+                        PGSSLMODE='verify-full', PGSSLROOTCERT='/etc/ssl/certs/ca-certificates.crt')
+              stage = 'PostgreSQL'
+              result = subprocess.run(['/usr/bin/psql','-X','-qAtw','-v','ON_ERROR_STOP=1'],
+                  env=pg, capture_output=True, timeout=25, text=True, input="""
+                  BEGIN READ WRITE;
+                  SET LOCAL statement_timeout = '5s';
+                  CREATE TEMP TABLE check_write (id int);
+                  INSERT INTO check_write VALUES (1);
+                  UPDATE check_write SET id = 2 RETURNING id;
+                  SELECT bool_and(has_table_privilege(t, priv))
+                    FROM unnest(ARRAY['public.reservas','public.notificaciones']) AS t
+                    CROSS JOIN unnest(ARRAY['INSERT','UPDATE']) AS priv;
+                  ROLLBACK;
+                  """)
+              check(result.returncode == 0 and result.stdout.split() == ['2','t'])
+              print('Escritura temporal revertida. INSERT y UPDATE disponibles en ambas tablas.')
+          except Exception:
+              sys.exit('Error en ' + stage)
+          PY
