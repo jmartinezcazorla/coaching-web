@@ -1,0 +1,83 @@
+name: Preparar DNS pendientes de ProteoCoach en Cloudflare
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  verificar:
+    if: github.repository == 'jmartinezcazorla/coaching-web' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Preparar solo la raíz y www en la zona pendiente
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import http.client, json, os, re, sys
+          token = os.environ.get('CLOUDFLARE_API_TOKEN', '').strip()
+          if not token:
+              sys.exit('Falta CLOUDFLARE_API_TOKEN')
+          domain = 'proteocoach.es'
+          def get(path, batch=None):
+              c = http.client.HTTPSConnection('api.cloudflare.com', timeout=15)
+              c.request('POST' if batch else 'GET', '/client/v4/zones' + path,
+                        body=json.dumps(batch) if batch else None,
+                        headers={'Authorization': 'Bearer ' + token,'Content-Type':'application/json'})
+              r = c.getresponse()
+              if r.status != 200:
+                  sys.exit(f'Cloudflare HTTP {r.status}')
+              data = json.load(r)
+              if not data['success'] or data.get('result_info', {}).get('total_pages', 1) > 1:
+                  sys.exit('Respuesta incompleta')
+              return data['result']
+          try:
+              zones = get('?name=' + domain)
+              if len(zones) != 1 or zones[0]['name'] != domain:
+                  sys.exit('Revisar zona o permisos')
+              zone = zones[0]
+              if not re.fullmatch('[a-f0-9]{32}', zone['id']):
+                  sys.exit('Zona inválida')
+              records = get('/' + zone['id'] + '/dns_records?per_page=200')
+              print('Zona activa:', zone['status'] == 'active')
+              def web(name):
+                  return [(r['type'], r['content'].rstrip('.'), r['proxied']) for r in records
+                          if r['name']==name and r['type'] in ('A','AAAA','CNAME')]
+              target = ('CNAME','coaching-web-9755.onrender.com',False)
+              if zone['status'] != 'pending' or zone['plan']['price'] != 0:
+                  sys.exit('Revisar estado o plan')
+              ns = zone['name_servers']
+              if len(set(ns)) != 2 or not all(re.fullmatch(r'[a-z0-9-]+[.]ns[.]cloudflare[.]com', n) for n in ns):
+                  sys.exit('Revisar servidores')
+              root = '216.24.57.1'
+              old = '31.214.178.55'
+              www = 'www.' + domain
+              if not set(web(domain)) <= {('A',ip,p) for ip in (root,old) for p in (True,False)}:
+                  sys.exit('Raíz inesperada')
+              if any(t != 'CNAME' or v != target[1] for t,v,p in web(www)):
+                  sys.exit('WWW inesperado')
+              if not any(r['type']=='TXT' and r['name']==domain and r['content'].strip('"')=='v=spf1 include:spf.dondominio.com' for r in records):
+                  sys.exit('Revisar SPF')
+              ops = dict(deletes=[],patches=[],posts=[])
+              for r in records:
+                  if r['name'] not in (domain,www) or r['type'] not in ('A','CNAME'):
+                      continue
+                  if r['content']==old:
+                      ops['deletes'].append(dict(id=r['id']))
+                  elif r['proxied']:
+                      ops['patches'].append(dict(id=r['id'],proxied=False))
+              if not any(v==root for t,v,p in web(domain)):
+                  ops['posts'].append(dict(type='A',name=domain,content=root,proxied=False,ttl=1))
+              if not web(www):
+                  ops['posts'].append(dict(type='CNAME',name=www,content=target[1],proxied=False,ttl=1))
+              path = '/' + zone['id'] + '/dns_records'
+              if any(ops.values()):
+                  get(path+'/batch',ops)
+              records = get(path+'?per_page=200')
+              if web(domain)!=[('A',root,False)] or web(www)!=[target]:
+                  sys.exit('Verificación fallida')
+              print('Web verificada', *ns)
+              print('Otros registros con proxy:',sum(bool(r.get('proxied')) for r in records))
+              print('Tipos:', {t:sum(r['type']==t for r in records) for t in ('A','AAAA','CNAME','MX','TXT','NS','CAA')})
+          except Exception:
+              sys.exit('Revisar respuesta de Cloudflare')
+          PY
