@@ -1,0 +1,32 @@
+name: Verificar acceso a Render
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  verificar:
+    if: github.repository == 'jmartinezcazorla/coaching-web' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Comprobar el servicio de ProteoCoach sin modificarlo
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import http.client, json, os, sys
+          key = os.environ.get("RENDER_API_KEY", "").strip()
+          if not key:
+              sys.exit("RENDER_API_KEY no disponible")
+          try:
+              conn = http.client.HTTPSConnection("api.render.com", timeout=15)
+              conn.request("GET", "/v1/services/srv-d5qvnhk9c44c73dusf10",
+                           headers={"Authorization": "Bearer " + key})
+              res = conn.getresponse()
+              if res.status != 200:
+                  sys.exit(f"Render devolvió HTTP {res.status}")
+              if json.load(res).get("name") != "coaching-web":
+                  sys.exit("Servicio inesperado")
+          except Exception:
+              sys.exit("No se pudo validar la respuesta de Render")
+          print("Acceso de lectura verificado")
+          PY
