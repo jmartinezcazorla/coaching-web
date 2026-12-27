@@ -69,6 +69,10 @@ jobs:
                   ops['posts'].append(dict(type='A',name=domain,content=root,proxied=False,ttl=1))
               if not web(www):
                   ops['posts'].append(dict(type='CNAME',name=www,content=target[1],proxied=False,ttl=1))
+              # Mantener los alias importados sin proxy durante la transición.
+              for r in records:
+                  if r['type']=='CNAME' and r['name'].endswith('.'+domain) and r['name']!=www and r['proxied']:
+                      ops['patches'].append(dict(id=r['id'],proxied=False))
               path = '/' + zone['id'] + '/dns_records'
               if any(ops.values()):
                   get(path+'/batch',ops)
@@ -78,6 +82,19 @@ jobs:
               print('Web verificada', *ns)
               print('Otros registros con proxy:',sum(bool(r.get('proxied')) for r in records))
               print('Tipos:', {t:sum(r['type']==t for r in records) for t in ('A','AAAA','CNAME','MX','TXT','NS','CAA')})
+              from urllib.parse import urlencode
+              mismatches = 0
+              for r in records:
+                  if r['type']!='CNAME':
+                      continue
+                  c = http.client.HTTPSConnection('dns.google',timeout=8)
+                  c.request('GET','/resolve?'+urlencode(dict(name=r['name'],type='CNAME')))
+                  reply = json.load(c.getresponse())
+                  if not any(a['type']==5 and a['data'].rstrip('.').lower()==r['content'].rstrip('.').lower() for a in reply.get('Answer',[])):
+                      mismatches += 1
+              print('Estado de alias: discrepancias',mismatches)
+              if mismatches or any(r.get('proxied') for r in records):
+                  sys.exit('Revisar alias antes de activar')
           except Exception:
               sys.exit('Revisar respuesta de Cloudflare')
           PY
