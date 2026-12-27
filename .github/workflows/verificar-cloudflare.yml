@@ -1,0 +1,56 @@
+name: Comprobar DNS de ProteoCoach en Cloudflare
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  verificar:
+    if: github.repository == 'jmartinezcazorla/coaching-web' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Revisar la zona sin modificarla
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import http.client, json, os, re, sys
+          token = os.environ.get('CLOUDFLARE_API_TOKEN', '').strip()
+          if not token:
+              sys.exit('Falta CLOUDFLARE_API_TOKEN')
+          domain = 'proteocoach.es'
+          def get(path):
+              c = http.client.HTTPSConnection('api.cloudflare.com', timeout=15)
+              c.request('GET', '/client/v4/zones' + path, headers={'Authorization': 'Bearer ' + token})
+              r = c.getresponse()
+              if r.status != 200:
+                  sys.exit(f'Cloudflare HTTP {r.status}')
+              data = json.load(r)
+              if not data['success'] or data.get('result_info', {}).get('total_pages', 1) > 1:
+                  sys.exit('Respuesta incompleta')
+              return data['result']
+          try:
+              zones = get('?name=' + domain)
+              if len(zones) != 1 or zones[0]['name'] != domain:
+                  sys.exit('Revisar zona o permisos')
+              zone = zones[0]
+              if not re.fullmatch('[a-f0-9]{32}', zone['id']):
+                  sys.exit('Zona inválida')
+              records = get('/' + zone['id'] + '/dns_records?per_page=200')
+              print('Zona activa:', zone['status'] == 'active')
+              def web(name):
+                  return [(r['type'], r['content'].rstrip('.'), r['proxied']) for r in records
+                          if r['name']==name and r['type'] in ('A','AAAA','CNAME')]
+              target = ('CNAME','coaching-web-9755.onrender.com',False)
+              checks = {
+                  'Raíz solo DNS': web(domain) in ([target],[('A','216.24.57.1',False)]),
+                  'WWW solo DNS': web('www.' + domain)==[target],
+                  'SPF existente conservado': any(r['type']=='TXT' and r['name']==domain and
+                      r['content'].strip('"')=='v=spf1 include:spf.dondominio.com' for r in records)
+              }
+              for name, ok in checks.items():
+                  print(name, 'OK' if ok else 'REVISAR')
+              if not all(checks.values()):
+                  sys.exit('Revisar antes de delegar')
+          except Exception:
+              sys.exit('Error al consultar Cloudflare')
+          PY
